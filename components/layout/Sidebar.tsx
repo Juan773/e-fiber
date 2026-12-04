@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Users, Briefcase, Package, Wifi, ClipboardList,
-  RefreshCw, FileText, ChevronDown, ChevronRight, LayoutDashboard,
+  RefreshCw, FileText, ChevronDown, ChevronRight, LayoutDashboard, Gift,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,7 @@ const navSections: NavSection[] = [
   { label: "Planes",        icon: <Wifi size={18} />,            items: [{ label: "Lista de Planes", href: "/home/plans/list-plans" }] },
   { label: "Instalaciones", icon: <ClipboardList size={18} />,   items: [{ label: "Lista de Instalaciones", href: "/home/installation/list-installation" }] },
   { label: "Subscripciones",icon: <RefreshCw size={18} />,       items: [{ label: "Lista de Subscripciones", href: "/home/subscription/list-subscription" }, { label: "Prórrogas", href: "/home/extension/list-extension" }] },
+  { label: "Ruleta",        icon: <Gift size={18} />,            items: [{ label: "Campañas", href: "/home/ruleta/campanias" }, { label: "Resultados", href: "/home/ruleta/resultados" }] },
   { label: "Facturación",   icon: <FileText size={18} />,        items: [{ label: "Cobranza", href: "/home/billing/cobranza" }, { label: "Comprobantes", href: "/home/billing/list-billing" }] },
 ];
 

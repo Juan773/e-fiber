@@ -70,6 +70,7 @@ model Client {
   installations  Installation[]
   subscriptions  Subscription[]
   invoices       Invoice[]
+  wheelSpins     WheelSpin[]
 
   @@unique([docType, docNumber])
 }
@@ -261,4 +262,66 @@ model Invoice {
   subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
 
   @@unique([type, series, sequential])
+}
+
+// ─── Ruleta de premios ────────────────────────────────────────────────────────
+// La app pública e-fiber-ruleta lee y escribe estas tablas con SQL directo.
+// Si cambias nombres de tablas o columnas, actualiza también ese proyecto.
+
+model WheelCampaign {
+  id          String       @id @default(uuid())
+  name        String       @db.VarChar(100)
+  slug        String       @unique @db.VarChar(60)
+  description String?      @db.Text
+  terms       String?      @db.Text
+  status      String       @default("Activa") @db.VarChar(20)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  prizes      WheelPrize[]
+  spins       WheelSpin[]
+}
+
+model WheelPrize {
+  id         String        @id @default(uuid())
+  campaignId String
+  label      String        @db.VarChar(60)
+  color      String        @default("#F26A1B") @db.VarChar(9)
+  /// Peso relativo: probabilidad = weight / suma de pesos disponibles
+  weight     Int           @default(1)
+  /// null = ilimitado
+  stock      Int?
+  awarded    Int           @default(0)
+  isWinning  Boolean       @default(true)
+  active     Boolean       @default(true)
+  sortOrder  Int           @default(0)
+  createdAt  DateTime      @default(now())
+  campaign   WheelCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  spins      WheelSpin[]
+
+  @@index([campaignId])
+}
+
+model WheelSpin {
+  id         String        @id @default(uuid())
+  campaignId String
+  prizeId    String
+  clientId   String?
+  fullName   String        @db.VarChar(120)
+  docNumber  String        @db.VarChar(15)
+  phone      String        @db.VarChar(15)
+  /// Código que el participante presenta para reclamar su premio
+  code       String        @unique @db.VarChar(12)
+  claimed    Boolean       @default(false)
+  claimedAt  DateTime?
+  userAgent  String?       @db.VarChar(255)
+  createdAt  DateTime      @default(now())
+  campaign   WheelCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  prize      WheelPrize    @relation(fields: [prizeId], references: [id])
+  client     Client?       @relation(fields: [clientId], references: [id], onDelete: SetNull)
+
+  @@unique([campaignId, docNumber])
+  @@unique([campaignId, phone])
+  @@index([campaignId, createdAt])
 }
